@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Professional Library</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* ========= BACKGROUND ========= */
+        body {
+            margin: 0;
+            font-family: Segoe UI;
+            background:
+                linear-gradient(rgba(230, 230, 250, .93), rgba(255, 220, 235, .93)),
+                url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da");
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        /* ========= LOGIN ========= */
+        #login {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+            width: 280px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 8px;
+            background: #6c63ff;
+            color: white;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            transform: scale(1.05)
+        }
+
+        /* ========= HEADER ========= */
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 20px;
+        }
+
+        /* ========= DASHBOARD ========= */
+        .pebbles {
+            display: flex;
+            gap: 10px;
+            padding: 10px 20px;
+        }
+
+        .pebble {
+            flex: 1;
+            padding: 10px;
+            border-radius: 25px;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            animation: float 3s infinite alternate;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(0)
+            }
+
+            to {
+                transform: translateY(-4px)
+            }
+        }
+
+        /* ========= CALENDAR ========= */
+        .calendar {
+            width: 260px;
+            background: white;
+            margin: 15px 20px;
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .day {
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            background: #eee;
+        }
+
+        .sale {
+            background: #ffb3d9
+        }
+
+        .reserved {
+            background: #b3d9ff
+        }
+
+        /* ========= LIBRARY ========= */
+        .section {
+            margin: 18px
+        }
+
+        .section-title {
+            padding: 7px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .15);
+            text-align: center;
+            transition: .3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05)
+        }
+
+        .qr {
+            width: 60px;
+            height: 60px;
+            margin: auto
+        }
+
+        .timer {
+            font-size: 11px;
+            color: red
+        }
+
+        .float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* search */
+        #search {
+            padding: 6px;
+            border-radius: 8px;
+            width: 220px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="login">
+        <div class="login-box">
+            <h2>📚 Library Login</h2>
+            <input placeholder="Username">
+            <input placeholder="Password">
+            <button onclick="start()">Login</button>
+        </div>
+    </div>
+
+
+    <!-- APP -->
+    <div id="app" style="display:none">
+
+        <header>
+            <h2>Library Management System</h2>
+            <input id="search" placeholder="Search book...">
+        </header>
+
+        <div class="pebbles">
+            <div class="pebble" style="background:#6c63ff">Total <span id="t"></span></div>
+            <div class="pebble" style="background:#ff6fb5">Issued <span id="i"></span></div>
+            <div class="pebble" style="background:#57c6ff">Available <span id="a"></span></div>
+            <div class="pebble" style="background:#ffa45b">Reserved <span id="r"></span></div>
+        </div>
+
+        <div class="calendar">
+            <b>📅 Month</b>
+            <div id="days" class="days"></div>
+        </div>
+
+        <div style="padding:0 20px">
+            <input id="newBook" placeholder="Add new book name">
+            <button onclick="addBook()">Add Book</button>
+            <button onclick="exportExcel()">⬇ Export</button>
+        </div>
+
+        <div id="library"></div>
+
+        <div class="float">
+            <button onclick="alert('Customer Support 💬')">💬</button>
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* LOGIN (any credentials) */
+        function start() {
+            login.style.display = "none";
+            app.style.display = "block";
+        }
+
+        /* CALENDAR */
+        for (let d = 1; d <= 30; d++) {
+            let div = document.createElement("div");
+            div.className = "day";
+            div.innerText = d;
+            if (d % 5 == 0) div.classList.add("sale");
+            if (d % 7 == 0) div.classList.add("reserved");
+            days.appendChild(div);
+        }
+
+        /* BOOKS (5 each) */
+        const names = [
+            ["1984", "George Orwell", 1949],
+            ["The Hobbit", "J.R.R Tolkien", 1937],
+            ["Harry Potter", "J.K Rowling", 1997],
+            ["Atomic Habits", "James Clear", 2018],
+            ["Sapiens", "Yuval Harari", 2011]
+        ];
+
+        /* PROFESSIONAL SECTION NAMES */
+        const sections = [
+            "Fiction", "History", "Science", "Biography", "Self Dev",
+            "Technology", "Programming", "Business", "Philosophy", "Literature",
+            "Psychology", "Education", "Health", "Finance", "Engineering",
+            "Art", "Politics", "Travel", "Kids", "Research"
+        ];
+
+        const colors = ["#6c63ff", "#ff6fb5", "#57c6ff", "#ffa45b", "#64d8a5"];
+
+        let library = document.getElementById("library");
+        let books = [];
+
+        /* BUILD 100 BOOKS */
+        sections.forEach((sec, si) => {
+
+            let section = document.createElement("div");
+            section.className = "section";
+
+            let title = document.createElement("div");
+            title.className = "section-title";
+            title.style.background = colors[si % 5];
+            title.innerText = "📘 " + sec;
+
+            let grid = document.createElement("div");
+            grid.className = "books";
+
+            names.forEach((b, i) => {
+
+                let status = ["Available", "Issued", "Reserved"][Math.floor(Math.random() * 3)];
+                books.push(status);
+
+                let card = document.createElement("div");
+                card.className = "card";
+
+                card.innerHTML = `
+<b>${b[0]}</b><br>
+<small>${b[1]} • ${b[2]}</small><br>
+<small class="st">${status}</small>
+<div id="qr${si}${i}" class="qr"></div>
+<div id="timer${si}${i}" class="timer"></div>
+<br>
+<button onclick="issue(this)">Issue</button>
+<button onclick="ret(this)">Return</button>
+<button onclick="del(this)">Delete</button>
+`;
+
+                grid.appendChild(card);
+
+                /* QR */
+                setTimeout(() => new QRCode("qr" + si + i, { text: b[0], width: 60, height: 60 }), 0);
+
+                /* timer */
+                if (Math.random() > .7) {
+                    let s = 60;
+                    setInterval(() => {
+                        let el = document.getElementById("timer" + si + i);
+                        if (el && s >= 0) el.innerText = "Sale " + (s--) + "s";
+                    }, 1000);
+                }
+
+            });
+
+            section.appendChild(title);
+            section.appendChild(grid);
+            library.appendChild(section);
+
+        });
+
+        /* DASHBOARD */
+        t.innerText = books.length;
+        i.innerText = books.filter(x => x == "Issued").length;
+        a.innerText = books.filter(x => x == "Available").length;
+        r.innerText = books.filter(x => x == "Reserved").length;
+
+        /* ACTIONS */
+        function issue(b) { b.parentElement.querySelector(".st").innerText = "Issued"; }
+        function ret(b) { b.parentElement.querySelector(".st").innerText = "Available"; }
+        function del(b) { b.parentElement.remove(); }
+
+        /* SEARCH */
+        search.oninput = () => {
+            let v = search.value.toLowerCase();
+            document.querySelectorAll(".card").forEach(c => {
+                c.style.display = c.innerText.toLowerCase().includes(v) ? "block" : "none";
+            });
+        };
+
+        /* ADD BOOK */
+        function addBook() {
+            let name = newBook.value;
+            if (!name) return;
+            let card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `<b>${name}</b><br><small>Custom • 2026</small>`;
+            library.prepend(card);
+            newBook.value = "";
+        }
+
+        /* EXPORT */
+        function exportExcel() {
+            let blob = new Blob(["Library Data"]);
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "library.csv";
+            a.click();
+        }
+
+    </script>
+
+</body>
+
+</html>
